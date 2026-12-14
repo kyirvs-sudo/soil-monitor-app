@@ -202,8 +202,10 @@ function Chart({ data, dataKey, unit, latestLabel, daily, hours, band, bandLabel
   const t0 = data[0]?.t ?? 0, t1 = data[data.length - 1]?.t ?? 0
   const inView = events.filter((e) => e.t >= t0 && e.t <= t1).sort((x, y) => x.t - y.t)
   const cals = inView.filter((e) => e.label === 'Calibrated'), crops = inView.filter((e) => e.label !== 'Calibrated')
+  // The latest point of all, calibrated or not: marking the last calibrated one would put "now" weeks back on the chart.
+  const unv = (p: Pt) => dataKey === 'ph' ? p.phUnv ?? null : null
   let lastIdx = -1
-  data.forEach((p, i) => { if (p[dataKey] !== null) lastIdx = i })
+  data.forEach((p, i) => { if (p[dataKey] !== null || unv(p) !== null) lastIdx = i })
   // pH: half a unit either side of the good range, so a small drift shows. Opened up in half units when a reading falls outside.
   const vals = data.flatMap((p) => [p[dataKey], dataKey === 'ph' ? p.phUnv ?? null : null]).filter((v): v is number => v !== null)
   const dom: [number, number] = dataKey === 'ph' && band
@@ -211,7 +213,8 @@ function Chart({ data, dataKey, unit, latestLabel, daily, hours, band, bandLabel
   const span = dom[1] - dom[0]
   // An end is left out when a limit sits too close to it for both numbers to be read.
   const yTicks = band ? [...(band[0] - dom[0] >= span * 0.1 ? [dom[0]] : []), ...band, ...(dom[1] - band[1] >= span * 0.1 ? [dom[1]] : [])] : [0, 50, 100]
-  const latest = lastIdx < 0 ? null : Number(data[lastIdx][dataKey])
+  const latest = lastIdx < 0 ? null : Number(data[lastIdx][dataKey] ?? unv(data[lastIdx]))
+  const latestUnv = lastIdx >= 0 && data[lastIdx][dataKey] === null   // hollow mark, as on Home: the probe says this, but it may be wrong
   const has = (i: number) => data[i] !== undefined && data[i][dataKey] !== null
   return (
     <div className="w-full min-w-0" role="figure" aria-label={summary}>
@@ -219,7 +222,7 @@ function Chart({ data, dataKey, unit, latestLabel, daily, hours, band, bandLabel
     <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 text-sm font-semibold text-ink2">
       {band && <span aria-hidden="true" className="flex items-center gap-2"><span className="h-3 w-5 rounded-[3px] bg-forest-100 ring-1 ring-forest/30" />{bandLabel}</span>}
       {latest !== null && (
-        <span className="flex items-center gap-2 tabular-nums"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-mark" />{latestLabel} {latest.toFixed(digits)}{unit}</span>
+        <span className="flex items-center gap-2 tabular-nums"><span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${latestUnv ? 'border-2 border-mark' : 'bg-mark'}`} />{latestLabel} {latest.toFixed(digits)}{unit}</span>
       )}
     </div>
     <ResponsiveContainer width="100%" height={170 + 40 * zoom}>
@@ -249,7 +252,9 @@ function Chart({ data, dataKey, unit, latestLabel, daily, hours, band, bandLabel
         <Tooltip cursor={{ stroke: DEEP, strokeWidth: 1 }} isAnimationActive={false} position={{ y: 0 }}
           content={<Tip unit={unit} digits={digits} daily={daily} />} />
         {dataKey === 'ph' && data.some((p) => p.phUnv != null) && (
-          <Line type="linear" dataKey="phUnv" stroke={INK} strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" connectNulls={false} dot={false}
+          <Line type="linear" dataKey="phUnv" stroke={INK} strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" connectNulls={false}
+            dot={(p: { cx?: number; cy?: number; index?: number }) => p.index === lastIdx && latestUnv && p.cx !== undefined && p.cy !== undefined
+              ? <circle key={`u${p.index}`} cx={p.cx} cy={p.cy} r={5} fill={CARD} stroke={MARK} strokeWidth={2.5} /> : <g key={`u${p.index}`} />}
             activeDot={{ r: 5, fill: INK, stroke: CARD, strokeWidth: 2 }} isAnimationActive={false} />
         )}
         {/* New data draws in left to right, once per range load (History does not poll, so it never replays by itself).

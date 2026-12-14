@@ -95,11 +95,11 @@
   color-scheme: dark;
   --color-forest: #8CBF97;        --color-forest-press: #A9D3B1;  --color-on-forest: #0E1A11;
   --color-deep: #ECE6D8;
-  --color-forest-50: #1D2A20;     --color-forest-100: #26392B;
-  --color-beige: #121812;         --color-card: #1B221C;
-  --color-muted: #2A322B;         --color-line: #3B473D;
+  --color-forest-50: #28372C;     --color-forest-100: #304A38;
+  --color-beige: #121812;         --color-card: #242D26;
+  --color-muted: #354037;         --color-line: #4A584D;
   --color-ink2: #B4BCB0;
-  --color-mark: #FF7DB4;          /* 6.8:1 on card */
+  --color-mark: #FF7DB4;          /* 6.0:1 on card */
   --color-acid: #E8C26A;          --color-acid-bg: #3A2F14;
   --color-ok: #8CBF97;            --color-ok-bg: #1F3325;
   --color-settle: #D2C7B3;        --color-settle-bg: #2C2922;
@@ -148,23 +148,23 @@
   }
 }
 
-/* Top of every screen: deep forest fading into beige, with a faint dot grain that fades out with it.
-   AA guard: the band is 520px and holds dark green longer than before, so white text stays at 4.5:1+
-   down to 356px (light-green text to 332px). Everything that sits on the band without a card
-   (header, page title, stepper, range control) ends by about 215px, or 345px with a device banner. */
+/* Top of every screen: a rice-field photo (public/ricefield.jpg) under a deep forest wash that fades into beige.
+   AA guard: the wash is 90-93% opaque down to 40% of the 520px band, so even over the brightest photo pixels all text
+   stays at 4.5:1+ (measured, lowest 4.67:1 on the setup step numbers) where it sits (header, title, "Updated" line, under about 215px).
+   Below that the wash thins into solid beige, so the photo is gone before the cards' lower half. */
 @utility top-glow {
-  background: linear-gradient(180deg, var(--color-band-top) 0%, var(--color-band-mid) 40%, var(--color-glow) 62%, var(--color-beige) 100%); /* taste-skill-ignore: brand gradient, owner's choice */
-  &::after {
-    content: ""; position: absolute; inset: 0;
-    background-image: radial-gradient(color-mix(in srgb, var(--color-band-ink) 13%, transparent) 1px, transparent 1.3px); /* taste-skill-ignore */
-    background-size: 14px 14px;
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 85%); /* taste-skill-ignore */
-    mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 85%); /* taste-skill-ignore */
-  }
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--color-band-top) 90%, transparent) 0%,
+      color-mix(in srgb, var(--color-band-mid) 93%, transparent) 40%,
+      color-mix(in srgb, var(--color-glow) 75%, transparent) 62%,
+      var(--color-beige) 100%),
+    url("/ricefield.jpg") center 35% / cover no-repeat,
+    var(--color-band-top); /* taste-skill-ignore: brand photo + gradient, owner's choice */
 }
 
 /* Marks a block that sits on the header band (title, stepper, range buttons). The band itself is top-glow,
-   drawn once behind the page in Layout, so the gradient merge and grain show around the first card. */
+   drawn once behind the page in Layout, so the photo, the gradient and the merge show around the first card. */
 @utility on-band {
   position: relative;
 }
@@ -179,7 +179,7 @@
 @utility btn {
   @apply inline-flex min-h-14 items-center justify-center gap-2 rounded-btn px-6 text-base font-semibold select-none
     transition-[background-color,color,scale] duration-[160ms] ease-out active:scale-[0.97]
-    disabled:cursor-not-allowed disabled:bg-muted disabled:text-ink2 disabled:active:scale-100;
+    disabled:cursor-not-allowed disabled:bg-muted/40 disabled:text-ink2 disabled:active:scale-100;
 }
 @utility btn-primary { @apply btn bg-forest text-on-forest not-disabled:hover:bg-forest-press not-disabled:active:bg-forest-press; }
 @utility btn-secondary { @apply btn bg-forest/12 text-deep not-disabled:hover:bg-forest/18 not-disabled:active:bg-forest/24; }

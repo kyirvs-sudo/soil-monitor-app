@@ -27,11 +27,12 @@ const STATUS: Record<Status, { cls: string; ink: string; icon: IconName }> = {
   offline: { cls: 'bg-settle-bg text-settle', ink: 'text-settle', icon: 'wifi-off' },
 }
 
-export function StatusBadge({ status, children, filled = false, className = '' }: { status: Status; children: ReactNode; filled?: boolean; className?: string }) {
+export function StatusBadge({ status, children, filled = false, large = false, className = '' }: { status: Status; children: ReactNode; filled?: boolean; large?: boolean; className?: string }) {
   const s = STATUS[status]
   return (
-    <span className={`inline-flex max-w-full items-center gap-1.5 align-middle text-base font-semibold leading-tight ${filled ? `rounded-tag px-2.5 py-1.5 ${s.cls}` : s.ink} ${className}`}>
-      <Icon name={s.icon} size={18} />
+    <span className={`inline-flex max-w-full gap-1.5 align-middle leading-tight ${large ? 'items-start text-[length:min(var(--text-lg),max(var(--text-base),5.7vw))] font-bold' : 'items-center text-base font-semibold'} ${filled ? `rounded-tag px-2.5 py-1.5 ${s.cls}` : s.ink} ${className}`}>
+      {/* Large text may wrap: the icon is centred on its first line. */}
+      {large ? <span className="flex h-[1lh] shrink-0 items-center"><Icon name={s.icon} size={22} /></span> : <Icon name={s.icon} size={18} />}
       {children}
     </span>
   )
@@ -51,7 +52,7 @@ export function NavRow({ tone, icon, title, sub, to }: { tone: Tone; icon: IconN
       <IconTile tone={tone} icon={icon} />
       <span className="min-w-0 flex-1">
         <span className="block text-base font-bold leading-snug text-deep">{title}</span>
-        {sub && <span className="block text-sm text-ink2">{sub}</span>}
+        {sub && <span className="block text-base text-ink2">{sub}</span>}
       </span>
       <Icon name="chevron-right" size={20} className="text-ink2" />
     </Link>
@@ -225,7 +226,7 @@ export function secondsToNext(lastIso: string | null | undefined, uploadSec: num
 
 /** The big live number in the wizards; a quiet dash until the first sample (the badge under it says when that comes). */
 export function LiveValue({ value, sampleKey }: { value: string | null; sampleKey: string | number }) {
-  if (value === null) return <p aria-hidden="true" className="text-live font-bold text-ink2">—</p>
+  if (value === null) return <p aria-hidden="true" className="text-live font-bold text-ink2"><span className="align-middle text-xl">–</span></p>
   return (
     <p key={sampleKey} className="text-live font-bold tracking-[-0.03em] tabular-nums transition-[opacity,translate] duration-[240ms] ease-out starting:translate-y-1.5 starting:opacity-40">{value}</p>
   )

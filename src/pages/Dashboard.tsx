@@ -34,15 +34,14 @@ const moistStatusPlain = (): Record<string, string> => ({
 
 const moistPlain = (): Record<MoistClass, Status> => ({ DRY: 'dry', NORMAL: 'preferred', WET: 'wet', UNCLASSIFIED: 'neutral', INVALID: 'error' })
 
-// The pointers on the two rulers sweep in only on the first Home view of a session. Tab-hopping back to
+// The pointers on the two scales sweep in only on the first Home view of a session. Tab-hopping back to
 // Home (tens of times a day) must not replay them: it would make the screen feel slow.
 let homeIntroDone = false
 
 const PH_MIN = 3, PH_MAX = 9
 const phPct = (v: number) => Math.min(1, Math.max(0, (v - PH_MIN) / (PH_MAX - PH_MIN))) * 100
-const PH_TICKS = Array.from({ length: (PH_MAX - PH_MIN) * 2 + 1 }, (_, i) => PH_MIN + i / 2)
 
-/** The pink pointer of both rulers. Solid = a reading to rely on; hollow = the probe says this, but it may be wrong. */
+/** The pink pointer of both scales. Solid = a reading to rely on; hollow = the probe says this, but it may be wrong. */
 function Pointer({ d, hollow }: { d: string; hollow: boolean }) {
   return hollow ? <>
     <path d={d} strokeWidth="5" style={{ fill: 'var(--color-card)', stroke: 'var(--color-card)' }} />
@@ -65,52 +64,60 @@ function PhScale({ value, display, muted = null, stale = false, limits, intro, c
   const firstDisplay = useRef(display)   // the number only animates when it changes, not when Home opens
   return (
     <div>
-      <div className="flex items-center gap-3">
-        {value === null ? <span aria-hidden="true" className="text-hero font-bold text-ink2">—</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {value === null ? <span aria-hidden="true" className="text-xl font-bold text-ink2">–</span>
           // A changed value settles in (keyed by the value, so an unchanged reading stays still). Never a count-up: it would show numbers that were never measured.
           : <span key={display} className={`text-[length:min(var(--text-hero),22vw)] leading-[0.95] font-bold tracking-[-0.03em] tabular-nums transition-[opacity,translate,color] duration-[240ms] ease-out ${display !== firstDisplay.current ? 'starting:translate-y-1.5 starting:opacity-40' : ''} ${unverified ? 'text-ink2' : 'text-deep'}`}>
               {/* The decimal point takes the pointer's pink, but only when the number can be trusted. */}
               <span className="sr-only">{display}</span>
               <span aria-hidden="true">{display.split('.')[0]}{display.includes('.') && <><span className={unverified ? '' : 'text-mark'}>.</span>{display.split('.')[1]}</>}</span>
+              <span aria-hidden="true" className="ml-1.5 text-lg font-bold tracking-normal text-ink2">pH</span>
             </span>}
-        <div role="status" className="min-w-0 flex-1">{children}</div>
+        <div role="status" className="min-w-0 flex-[1_1_8rem]">{/* under the number when large text leaves no room beside it */}{children}</div>
       </div>
       {/* Clipped sideways: the pointer's box slides past the card edge, which would make the page scroll. */}
-      <div role="img" className="mt-5 overflow-x-clip"
+      <div role="img" className="mt-4 overflow-x-clip"
         aria-label={value === null ? 'No valid pH reading' : `pH ${display}${muted ? `, ${muted}` : ''} on a scale of ${PH_MIN} to ${PH_MAX}. Preferred range ${lo} to ${hi}.`}>
-        <div className="relative mx-2.5 h-11 border-b-2 border-deep">
-          <span className={`absolute bottom-0 h-5 ${grey ? 'bg-ink2' : 'bg-forest'}`} style={{ left: `${phPct(lo)}%`, width: `${phPct(hi) - phPct(lo)}%` }} />
-          {PH_TICKS.map((v) => {
-            const inside = v > lo && v < hi
-            return <span key={v} className={`absolute bottom-0 w-0.5 -translate-x-1/2 ${Number.isInteger(v) ? 'h-3.5' : 'h-2'} ${inside ? 'bg-card' : 'bg-deep'}`} style={{ left: `${phPct(v)}%` }} />
-          })}
-          {/* The pointer hangs on a full-width box slid along the ruler: transform only. The offset is a CSS variable read by
-              a class, so @starting-style (also a class) can begin it at pH 3. */}
+        {/* A rail: one smooth track, warm at the ends and forest across the preferred range, with a floating knob and a small
+            value tag. The knob rides a full-width box slid along the rail: transform only. The offset is a CSS variable read by
+            a class, so @starting-style (also a class) can begin it at pH 3. */}
+        <div className="relative mx-3.5 h-14">
+          <span aria-hidden="true" className={`absolute inset-x-0 bottom-2 h-2.5 rounded-full shadow-[inset_0_1px_2px_rgb(31_61_39/0.2)] ${grey ? 'bg-muted' : ''}`}
+            style={grey ? undefined : { background: `linear-gradient(90deg, color-mix(in srgb, var(--color-acid) 30%, var(--color-acid-bg)) 0%, var(--color-acid-bg) ${Math.max(0, phPct(lo) - 7)}%, var(--color-forest) ${phPct(lo)}%, var(--color-forest) ${phPct(hi)}%, var(--color-muted) ${Math.min(100, phPct(hi) + 7)}%, var(--color-line) 100%)` }} />
           {value !== null && !stale && (
-            <span className={`absolute inset-0 [translate:var(--at)_0] transition-[translate] duration-[400ms] ease-in-out ${intro ? 'starting:[translate:0_0]' : ''}`}
+            <span aria-hidden="true" className={`absolute inset-0 [translate:var(--at)_0] transition-[translate] duration-[500ms] ease-in-out ${intro ? 'starting:[translate:0_0]' : ''}`}
               style={{ '--at': `${phPct(value)}%` } as CSSProperties}>
-              <svg viewBox="0 0 20 46" width="20" height="46" className="absolute -bottom-0.5 left-0 -translate-x-1/2 overflow-visible">
-                <Pointer d="M1 1h18v9L11.5 20v26h-3V20L1 10z" hollow={unverified} />
-              </svg>
+              <span key={display} className="absolute bottom-8 left-0 -translate-x-1/2 rounded-tag bg-deep px-2 py-0.5 text-sm leading-tight font-bold whitespace-nowrap text-card tabular-nums transition-[opacity] duration-200 ease-out starting:opacity-0">{display}</span>
+              {/* Clay ring = a reading to rely on; grey ring = the probe says this, but it may be wrong. */}
+              <span className={`absolute bottom-0 left-0 size-[1.625rem] -translate-x-1/2 rounded-full border-[5px] bg-white shadow-[0_4px_12px_rgb(31_61_39/0.28)] transition-[border-color] duration-200 ${unverified ? 'border-ink2' : 'border-mark'}`} />
             </span>
           )}
         </div>
-        <div className="relative mx-2.5 mt-1 h-6 text-base font-semibold tabular-nums text-deep">
-          {PH_TICKS.filter(Number.isInteger).map((v) => <span key={v} className="absolute -translate-x-1/2" style={{ left: `${phPct(v)}%` }}>{v}</span>)}
-        </div>
-        {/* Same three-word key as the moisture ruler. */}
-        <div className="mt-1.5 flex justify-between gap-2 text-sm font-semibold text-ink2">
-          <span>{tr('ph.scale.low')}</span>
-          <span className="tabular-nums text-deep">{tr('ph.scale.ok', { lo, hi })}</span>
-          <span>{tr('ph.scale.high')}</span>
+        {/* The ends and the device's limits are numbered. */}
+        <div className={`mt-1.5 flex justify-between tabular-nums ${KEY}`}>
+          <span>{PH_MIN}</span>
+          <span>{PH_MAX}</span>
+          <Limits lo={lo} hi={hi} at={phPct} />
         </div>
       </div>
     </div>
   )
 }
 
-/** Soil moisture: the value row, over a quieter version of the pH ruler, 0 to 100 %. Only the numbers that matter are
- *  written: the ends and the device's dry / wet levels. Levels not set: a plain scale with no block. */
+const KEY = 'relative text-[length:min(var(--text-base),4.8vw)] leading-snug text-ink2'   // the line of words and numbers under a scale
+
+/** The two limits, each under its end of the green block; one "5.5–5.8" when they are too close for both. */
+function Limits({ lo, hi, at }: { lo: number; hi: number; at: (v: number) => number }) {
+  const marks: [string, number][] = at(hi) - at(lo) < 14 ? [[`${lo}–${hi}`, (at(lo) + at(hi)) / 2]] : [[`${lo}`, at(lo)], [`${hi}`, at(hi)]]
+  return (
+    <span className="absolute inset-x-2.5 inset-y-0 tabular-nums text-deep">
+      {marks.map(([text, x]) => <span key={text} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${x}%` }}>{text}</span>)}
+    </span>
+  )
+}
+
+/** Soil moisture: the value row over a slim 0 to 100 % bar, so pH stays the one ruler on the screen. Only the device's
+ *  dry / wet levels are numbered; the word beside the value says which side it is on. Levels not set: a plain bar. */
 function MoistureRow({ label, value, badge, badgeKey, stale = false, unsure = false, band, intro = false }: {
   label: string; value: number | null; badge: ReactNode
   badgeKey: string           // changes when the badge's meaning changes, so it settles in
@@ -120,23 +127,18 @@ function MoistureRow({ label, value, badge, badgeKey, stale = false, unsure = fa
   intro?: boolean            // first Home view: the pointer starts at 0
 }) {
   const at = value === null ? 0 : Math.min(100, Math.max(0, value))
-  // An end is left out when a level sits too close to it for both numbers to be read.
-  const marks = band ? [...(band[0] >= 12 ? [0] : []), ...band, ...(band[1] <= 88 ? [100] : [])] : [0, 50, 100]
-  const ranges: [string, number, number][] = band
-    ? [[tr('moist.class.DRY'), 0, band[0]], [tr('moist.scale.ok'), band[0], band[1]], [tr('moist.class.WET'), band[1], 100]] : []
   return (
     <div className={stale || value === null ? '' : 'pb-4'}>
       <ValueRow first label={label} value={value === null ? null : `${value.toFixed(0)} %`} stale={stale} none={tr('home.notAvailable')}
         badge={!stale && <Settle value={badgeKey}>{badge}</Settle>} />
       {!stale && value !== null && (
         <div className="overflow-x-clip">{/* the pointer's box slides past the card edge */}
-          <div className="relative mx-2.5 h-6 border-b-2 border-deep" role="meter" aria-label={label}
+          <div className="relative mx-2.5 h-6" role="meter" aria-label={label}
             aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}
             aria-valuetext={`${value.toFixed(0)}%${band ? `, normal range ${band[0]} to ${band[1]}%` : ''}`}>
-            {band && <span className="absolute bottom-0 h-2.5 bg-forest" style={{ left: `${band[0]}%`, width: `${band[1] - band[0]}%` }} />}
-            {[0, ...(band ?? [50]), 100].map((v) => (
-              <span key={v} className="absolute bottom-0 h-2.5 w-0.5 -translate-x-1/2 bg-deep" style={{ left: `${v}%` }} />
-            ))}
+            <span className="absolute inset-x-0 bottom-0 h-2 overflow-hidden rounded-full bg-muted">
+              {band && <span className="absolute inset-y-0 bg-forest" style={{ left: `${band[0]}%`, width: `${band[1] - band[0]}%` }} />}
+            </span>
             <span className={`absolute inset-0 [translate:var(--at)_0] transition-[translate] duration-300 ease-in-out ${intro ? 'starting:[translate:0_0]' : ''}`}
               style={{ '--at': `${at}%` } as CSSProperties}>
               <svg viewBox="0 0 14 26" width="14" height="26" aria-hidden="true" className="absolute -bottom-0.5 left-0 -translate-x-1/2 overflow-visible">
@@ -144,19 +146,7 @@ function MoistureRow({ label, value, badge, badgeKey, stale = false, unsure = fa
               </svg>
             </span>
           </div>
-          <div aria-hidden="true" className="mx-2.5 text-[length:min(var(--text-sm),4.7vw)] leading-snug font-semibold text-ink2">
-            <div className="relative mt-1 h-[1.4em] tabular-nums text-deep">
-              {/* "100" is wider than the margin beside the last mark: it ends at the card's text edge. */}
-              {marks.map((v) => <span key={v} className={`absolute ${v === 100 ? 'translate-x-[calc(0.625rem-100%)]' : '-translate-x-1/2'}`} style={{ left: `${v}%` }}>{v}</span>)}
-            </div>
-            {band && (
-              <div className="relative h-[1.4em]">
-                {ranges.map(([word, from, to], i) => to - from >= 12 && (
-                  <span key={word} className={`absolute -translate-x-1/2 ${i === 1 ? 'text-deep' : ''}`} style={{ left: `${(from + to) / 2}%` }}>{word}</span>
-                ))}
-              </div>
-            )}
-          </div>
+          {band && <div aria-hidden="true" className={`mt-1 h-[1.4em] ${KEY}`}><Limits lo={band[0]} hi={band[1]} at={(v) => v} /></div>}
         </div>
       )}
     </div>
@@ -178,7 +168,7 @@ export default function Dashboard() {
   // When the last refresh got through. `is_online` is only as fresh as that refresh.
   const [refreshedAt, setRefreshedAt] = useState(() => Date.now())
   useEffect(() => { if (got) setRefreshedAt(Date.now()) }, [got])
-  // The device's own levels, to mark them on both rulers.
+  // The device's own levels, to mark them on both scales.
   const [phLimits, setPhLimits] = useState<[number, number]>([PH_ACIDIC_BELOW, PH_PREFERRED_MAX])
   const [moistBand, setMoistBand] = useState<[number, number] | null>(null)
   const [fixClosed, setFixClosed] = useState<string | null>(null)   // the fix row the user closed; a new fix shows again
@@ -205,7 +195,7 @@ export default function Dashboard() {
   if (loading || (got && !r && !error)) return (
     <>
       <PageTitle>{t('home.title')}</PageTitle>
-      <Loading height="h-[27rem]" />
+      <Loading height="h-[12.75rem]" />
     </>
   )
   if (error && !r) return (   // with a reading in hand, a failed refresh must not wipe it
@@ -248,7 +238,7 @@ export default function Dashboard() {
     : r.ph_stable === false ? { status: 'settling', badge: tr('ph.settling.badge'), label: tr('ph.settling.label'), hint: tr('ph.settling.hint'), muted: 'still settling' }
     : { ...phPlain(...phLimits)[phCls], muted: null }
 
-  // Calibration is suggested on the card, right under the number it affects, so the pop-up does not repeat it.
+  // Calibration is the first row of To do, right under the number it affects, so the pop-up does not repeat it.
   const needsCal = ph.status === 'calExpired'
   const openHint = stale || !!ph.noPh
 
@@ -268,48 +258,31 @@ export default function Dashboard() {
         <p className="mt-0.5 text-base text-band-ink">{stale ? t('home.lastReading', { ago: fmtAgo(r.received_at, now) }) : t('home.updated', { ago })}</p>
       </div>
 
-      {/* The reading, its status, what to do. Sized by its content. */}
+      {/* The reading and what it means, nothing else. */}
       <section aria-label={t('home.title')} className="card">
-        <div>
-          <PhScale value={r.ph_value === null ? null : Number(r.ph_value)} display={num(r.ph_value, 1)} muted={ph.muted} stale={stale} limits={phLimits} intro={intro}>
-            {/* Every state reads the same way: a tag, then what it means. How old the reading is sits under the title. */}
-            <StatusBadge status={ph.status}>{ph.badge}</StatusBadge>
-            {ph.label && <span className="mt-1.5 block text-[length:min(var(--text-xl),6.4vw)] leading-tight font-bold text-deep">{ph.label}</span>}
-          </PhScale>
-          {/* Offline or no pH: what that means, in the open, so a next step is left once the pop-up with the fix is closed. */}
-          {openHint && <p className="mt-4 text-base text-deep">{ph.hint}</p>}
-          {ph.noPh && <div className="mt-2 empty:hidden"><CallTechnician compact /></div>}
-        </div>
-        <div className="mt-5 -mb-3 divide-y divide-line border-t border-line">
-          {(top || needsCal) && <h2 className="sr-only">What to do</h2>}
-          {needsCal && <CalibrateTip />}
-          {/* Device fixes (Wi-Fi, probe cable) are the pop-up above the tabs, not rows on the reading. */}
-          {top && <NavRow tone={isReminder(top) ? 'quiet' : top.severity === 'WARNING' ? 'act' : 'watch'} icon={isReminder(top) ? 'clock' : 'alert-triangle'} title={actionLine(top)} to="/crop" />}
-          {!ph.fix && !top && !ph.muted && <p className="flex min-h-14 items-center text-base font-semibold text-deep">{t('advice.nothingToDo')}</p>}
-          <Details className="py-1">
-            {!openHint && <p>{ph.hint}</p>}
-            {ph.fix && !needsCal && !ph.noPh && <CallTechnician compact />}
-            {/* Device details live here, not in a card of their own. Raw values only for the technician. */}
-            <div className="mt-2 border-t border-line pt-1 text-ink2">
-              <Row label={t('home.phCalibration')}>{cal ? <span className={cal.is_expired ? 'text-alert' : ''}>{fmtDate(cal.expires_on)}{cal.is_expired && ' (expired)'}</span> : 'Not done'}</Row>
-              <Row label={t('home.wifi')}>{stale ? 'Offline' : rssiQuality(r.wifi_rssi)} · {r.wifi_rssi ?? '—'} dBm</Row>
-              {tech && <>
-              <Row label="pH sensor">{r.ph_status ?? '—'}</Row>
-              <Row label="Raw pH">{num(r.ph_sensor, 2)}</Row>
-              <Row label="Raw moisture">{r.moisture_raw ?? '—'}</Row>
-              <Row label="Firmware">{r.fw_version ?? device?.fw_version ?? '—'}</Row>
-              <Row label="Settings">v{r.settings_version}</Row>
-              <Row label="Reading">{fmtDateTime(r.ts)} · boot {r.boot_id} #{r.seq}</Row>
-              </>}
-            </div>
-          </Details>
-        </div>
+        <PhScale value={r.ph_value === null ? null : Number(r.ph_value)} display={num(r.ph_value, 1)} muted={ph.muted} stale={stale} limits={phLimits} intro={intro}>
+          {/* One line in every state: the icon and what it means. How old the reading is sits under the title. */}
+          <StatusBadge status={ph.status} large><span><span className="sr-only">{ph.badge}: </span>{ph.label}</span></StatusBadge>
+        </PhScale>
+        {/* Offline or no pH: what that means, in the open, so a next step is left once the pop-up with the fix is closed. */}
+        {openHint && <p className="mt-4 text-base text-deep">{ph.hint}</p>}
+        {ph.noPh && <div className="mt-2 empty:hidden"><CallTechnician compact /></div>}
       </section>
 
-      {/* Below the fold: the other readings, values only. Offline: the last values sent, greyed, with their age. */}
+      {/* What to do, only when there is something. Device fixes (Wi-Fi, probe cable) are the pop-up above the tabs. */}
+      {(top || needsCal) && (
+        <section className="card pt-4 pb-2" aria-labelledby="home-todo">
+          <h2 id="home-todo" className="pb-1 text-base text-ink2">{t('home.todo')}</h2>
+          <div className="divide-y divide-line">
+            {needsCal && <CalibrateTip />}
+            {top && <NavRow tone={isReminder(top) ? 'quiet' : top.severity === 'WARNING' ? 'act' : 'watch'} icon={isReminder(top) ? 'clock' : 'alert-triangle'} title={actionLine(top)} to="/crop" />}
+          </div>
+        </section>
+      )}
+
+      {/* The other readings, values only. Offline: the last values sent, greyed; their age is under the title. */}
       <section className="card pb-2" aria-labelledby="other-readings">
         <h2 id="other-readings" className="sr-only">Other readings</h2>
-        {stale && <p className="pb-2 text-sm font-semibold text-ink2">Last readings · {fmtAgo(r.received_at, now)}</p>}
         <MoistureRow label={t('home.soilMoisture')} value={r.moisture_pct === null ? null : Number(r.moisture_pct)}
           stale={stale} unsure={!!moistFault} band={moistBand ?? undefined} intro={intro}
           badgeKey={mCls}
@@ -318,13 +291,31 @@ export default function Dashboard() {
         <ValueRow label={t('home.airTemp')} value={r.air_temp_c === null ? null : `${num(r.air_temp_c)} °C`} stale={stale} none={t('home.notAvailable')} />
       </section>
 
+      {/* The why, and the device details: mostly for the technician, so last and quiet. Raw values only for the technician. */}
+      <Details className="px-5">
+        {!openHint && <p>{ph.hint}</p>}
+        {ph.fix && !needsCal && !ph.noPh && <CallTechnician compact />}
+        <div className="text-ink2">
+          <Row label={t('home.phCalibration')}>{cal ? <span className={cal.is_expired ? 'text-alert' : ''}>{fmtDate(cal.expires_on)}{cal.is_expired && ' (expired)'}</span> : 'Not done'}</Row>
+          <Row label={t('home.wifi')}>{stale ? 'Offline' : rssiQuality(r.wifi_rssi)}{tech && ` · ${r.wifi_rssi ?? '—'} dBm`}</Row>
+          {tech && <>
+          <Row label="pH sensor">{r.ph_status ?? '—'}</Row>
+          <Row label="Raw pH">{num(r.ph_sensor, 2)}</Row>
+          <Row label="Raw moisture">{r.moisture_raw ?? '—'}</Row>
+          <Row label="Firmware">{r.fw_version ?? device?.fw_version ?? '—'}</Row>
+          <Row label="Settings">v{r.settings_version}</Row>
+          <Row label="Reading">{fmtDateTime(r.ts)} · boot {r.boot_id} #{r.seq}</Row>
+          </>}
+        </div>
+      </Details>
+
       {fix && fixClosed !== fix.text &&
         <FixPopup status={fix.status} text={fix.text} to={fix.to} checking={checking} onRefresh={refresh} onClose={() => setFixClosed(fix.text)} />}
     </>
   )
 }
 
-type PhState = { status: Status; badge: string; label?: string; hint: string; muted: string | null; fix?: string; to?: string; noPh?: boolean }
+type PhState = { status: Status; badge: string; label: string; hint: string; muted: string | null; fix?: string; to?: string; noPh?: boolean }
 
 /** A device or connection fix, popped up just above the tab bar. Refresh (or open the fix) and close. */
 function FixPopup({ status, text, to, checking, onRefresh, onClose }: { status: Status; text: string; to?: string; checking: boolean; onRefresh: () => void; onClose: () => void }) {
@@ -350,7 +341,7 @@ function FixPopup({ status, text, to, checking, onRefresh, onClose }: { status: 
 }
 
 /** A plain value: no range or rule applies to air humidity or temperature, so a scale would only decorate.
- *  Moisture uses the same row, with its ruler below. Offline: grey; the line above the rows says how old they are. */
+ *  Moisture uses the same row, with its bar below. Offline: grey. */
 function ValueRow({ label, value, stale, none, badge, first = false }: {
   label: string; value: string | null; stale: boolean; none: string; badge?: ReactNode; first?: boolean
 }) {
@@ -360,7 +351,7 @@ function ValueRow({ label, value, stale, none, badge, first = false }: {
       <span className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
         {badge}
         {value === null ? <span className="text-base text-ink2">{none}</span>
-          : <span className={`text-lg font-semibold tabular-nums ${stale ? 'text-ink2' : 'text-deep'}`}><Settle value={value}>{value}</Settle></span>}
+          : <span className={`text-lg font-bold tabular-nums ${stale ? 'text-ink2' : 'text-deep'}`}><Settle value={value}>{value}</Settle></span>}
       </span>
     </div>
   )

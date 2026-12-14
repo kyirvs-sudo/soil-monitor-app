@@ -16,6 +16,7 @@ export const en = {
   'home.lastReading': 'Last reading {ago}',
   'home.checkAgain': 'Check again',
   'home.checking': 'Checking…',
+  'home.todo': 'To do',
   'home.soilPh': 'Soil pH',
   'home.soilMoisture': 'Soil moisture',
   'home.airHumidity': 'Air humidity',
@@ -151,8 +152,8 @@ export const en = {
 
   // Home labels, Advice reasons, History headings
   'ph.scale.low': 'Acidic',
-  'ph.scale.ok': 'Good {lo}–{hi}',
   'ph.scale.high': 'High',
+  'ph.scale.band': 'Rice',
   'ph.acidic.badge': 'Watch',
   'ph.acidic.label': 'Too acidic',
   'ph.acidic.hint': 'Below {lo} the soil may be too acidic for rice. Confirm with a soil test before you act.',

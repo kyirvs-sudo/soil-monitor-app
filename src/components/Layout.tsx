@@ -62,7 +62,7 @@ export default function Layout() {
         <div className="flex min-w-0 items-center gap-3">
           <img src="/icon.svg" alt="" className="h-10 w-10 shrink-0 rounded-field ring-1 ring-beige/30" />
           <div className="min-w-0">
-            <div className="truncate text-lg font-bold leading-snug text-white">{device?.name ?? 'Soil monitor'}</div>
+            <div className="line-clamp-2 text-lg font-bold leading-snug break-words text-white">{/* two lines, never "Paddy 3 · nor…" */}{device?.name ?? 'Soil monitor'}</div>
             <div className="truncate text-sm text-band-ink">{device?.location_name ?? deviceId}</div>
           </div>
         </div>
@@ -114,7 +114,7 @@ export default function Layout() {
                   <span className={`relative transition-[translate,scale] duration-300 ease-(--ease-spring) ${isActive ? '-translate-y-0.5 scale-[1.14]' : ''}`}>
                     <Icon name={tab.icon} size={26} className={`transition-colors duration-200 ${isActive ? 'text-forest' : ''}`} />
                     {tab.to === '/crop' && adviceCount > 0 && (
-                      <span aria-hidden="true" className={`absolute -top-2 -right-3 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs leading-none font-bold text-card ring-2 ring-card transition-[opacity,scale] duration-200 ease-out starting:scale-50 starting:opacity-0 ${adviceUrgent ? 'bg-alert' : 'bg-acid'}`}>{adviceCount}</span>
+                      <span aria-hidden="true" className={`absolute -top-2 left-[calc(100%-0.25rem)] flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs leading-none font-bold text-card ring-2 ring-card transition-[opacity,scale] duration-200 ease-out starting:scale-50 starting:opacity-0 ${adviceUrgent ? 'bg-alert' : 'bg-acid'}`}>{adviceCount}</span>
                     )}
                   </span>
                   {t(tab.label)}{tab.to === '/crop' && adviceCount > 0 && <span className="sr-only">, {t('tab.adviceDue', { n: adviceCount })}</span>}

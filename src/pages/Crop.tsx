@@ -5,7 +5,7 @@ import { clearSession, readSession } from '../lib/session'
 import { useDevice } from '../lib/device'
 import { useCropStatus, useLatestReading } from '../lib/hooks'
 import { daysSinceSowing, evaluateRules, sortAdvisories, suggestStage, type Advisory } from '../lib/rules'
-import { fmtDate, fmtDateTime } from '../lib/format'
+import { fmtAgo, fmtDate, fmtDateTime } from '../lib/format'
 import { useTechMode } from '../lib/tech'
 import { readFieldHa, writeFieldHa } from '../lib/field'
 import { tr, useT } from '../lib/i18n'
@@ -29,15 +29,15 @@ function guessSeason(date: string): Season {
 
 /** Plain next step for each R12 reason (reason text itself comes from lib/rules). */
 // Matches on the English reason from lib/rules (also what the research log keeps); the text shown is translated.
-function fixFor(reason: string): { text: string; to?: string; call?: boolean } {
+function fixFor(reason: string): { text: string; icon: IconName; to?: string; call?: boolean } {
   const r = reason.toLowerCase()
-  if (r.includes('calibrat')) return { text: tr('fix.calibrate'), to: '/settings/calibrate', call: true }
-  if (r.includes('offline')) return { text: tr('fix.offline') }
-  if (r.includes('settling') || r.includes('starting up')) return { text: tr('fix.settling') }
-  if (r.includes('no sensor reading')) return { text: tr('fix.first') }
-  if (r.includes('moisture')) return { text: tr('fix.moisture') }
-  if (r.includes('ph reading out of range')) return { text: tr('act.probeIn') }
-  return { text: tr('fix.probe') }
+  if (r.includes('calibrat')) return { text: tr('fix.calibrate'), icon: 'calendar-x', to: '/settings/calibrate', call: true }
+  if (r.includes('offline')) return { text: tr('fix.offline'), icon: 'wifi-off' }
+  if (r.includes('settling') || r.includes('starting up')) return { text: tr('fix.settling'), icon: 'hourglass' }
+  if (r.includes('no sensor reading')) return { text: tr('fix.first'), icon: 'wifi-off' }
+  if (r.includes('moisture')) return { text: tr('fix.moisture'), icon: 'droplet' }
+  if (r.includes('ph reading out of range')) return { text: tr('act.probeIn'), icon: 'flask' }
+  return { text: tr('fix.probe'), icon: 'flask' }
 }
 
 /** One action: the line to follow; tapping it says why. Routine reminders are neutral, so amber keeps meaning "watch". */
@@ -302,7 +302,11 @@ export default function Crop() {
   // No pH status at all means the pH sensor is switched off, not a bad cable (same as the Home card).
   const fixes = result.invalidReasons
     .filter((x) => x !== 'No valid pH value' || !reading?.ph_status || reading.ph_status === 'OK')
-    .map((x) => x === 'No valid pH value' && reading?.ph_status === null ? { text: tr('fix.sensorOff'), call: true } : fixFor(x))
+    .map((x) => x === 'No valid pH value' && reading?.ph_status === null ? { text: tr('fix.sensorOff'), icon: 'flask' as IconName, call: true } : fixFor(x))
+  // Calibration leads the list when it is what Home leads with: the probe answers, from the soil, but is out of calibration.
+  // With the device offline or the probe faulty, that comes first and calibration stays among the fixes below.
+  const calFirst = !!reading && reading.is_online && reading.cal_expired && reading.ph_value !== null
+    && (!reading.ph_status || reading.ph_status === 'OK') && !reading.ph_probe_in_air
   // The same advisories for the same reading are saved once; a new reading or crop entry allows saving again.
   const logKey = `${reading?.id ?? ''}|${crop?.id ?? ''}|${result.advisories.map((a) => a.rule_id).join(',')}`
   const savedThese = logged?.ok === true && logged.key === logKey
@@ -323,8 +327,9 @@ export default function Crop() {
         {readErr && <ErrorBanner raw={readErr} lead="Could not load readings" onRetry={() => { reloadReading(); reload() }} />}
         {waiting && !readErr && <Loading height="h-28" />}
         {!waiting && !noData && <>
-        {/* One list: what to watch or act on, what keeps fertilizer advice paused, then the reminder. */}
+        {/* One list: calibration if the pH needs it (as on Home), what to watch or act on, what keeps fertilizer advice paused, then the reminder. */}
         <div className="card divide-y divide-line py-1">
+          {calFirst && <CalibrateTip />}
           {conditions.map((a) => <ActionItem key={a.rule_id + a.title} a={a} />)}
           {result.fertilizerBlocked && <>
             <ExpandRow tone="quiet" icon="pause-circle" title={t('advice.pausedTitle')}>
@@ -333,11 +338,13 @@ export default function Crop() {
             </ExpandRow>
             {/* The same fix is listed once, however many readings it would bring back. */}
             {[...new Map(fixes.map((fx) => [fx.text, fx])).values()]
+              .filter((fx) => !(calFirst && fx.to))   // already at the top
               // Waiting comes last: it does not help until the rest is done.
               .sort((a, b) => Number(a.text === tr('fix.settling')) - Number(b.text === tr('fix.settling')))
               .map((fx) => fx.to ? <CalibrateTip key={fx.text} /> : (
-                <div key={fx.text} className="flex min-h-14 flex-wrap items-center gap-x-4 py-2.5 pl-11 text-base font-semibold text-deep">
-                  {fx.text}
+                <div key={fx.text} className="flex min-h-14 flex-wrap items-center gap-x-3 py-2.5 text-base font-bold leading-snug text-deep">
+                  <IconTile tone="quiet" icon={fx.icon} />
+                  <span className="min-w-0 flex-1">{fx.text}</span>
                   {fx.call && <CallTechnician compact />}
                 </div>
               ))}
@@ -363,7 +370,11 @@ export default function Crop() {
       {!editing && crop && (
         <>
           <section className="card py-3 origin-top transition-[opacity,scale] duration-200 ease-out starting:scale-[0.98] starting:opacity-0">
-            <h2 className="pb-1 text-lg font-bold">{tr('crop.title')}</h2>
+            {/* Its age: these were typed in by hand, and may no longer match the live readings. */}
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-1">
+              <h2 className="text-lg font-bold">{tr('crop.title')}</h2>
+              <p className="text-base text-ink2">{tr('home.updated', { ago: fmtAgo(crop.observed_at) })}</p>
+            </div>
             <Row label={tr('crop.sown')}>{sownDays === null ? fmtDate(crop.sowing_date) : tr('crop.daysAgo', { n: sownDays })}</Row>
             <Row label={tr('crop.stage')}>{crop.growth_stage ? tr('stageLabel.' + crop.growth_stage) : tr('crop.notSet')}</Row>
             <Row label={tr('crop.lcc')}>{crop.lcc_reading === null ? tr('crop.notTaken') : Number(crop.lcc_reading)}</Row>
