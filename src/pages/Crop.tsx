@@ -392,7 +392,7 @@ export default function Crop() {
             <div>
               <p className="text-base font-semibold text-ink2">{tr('setup.progress', { n: step + 1, of: SETUP_STEPS.length })}</p>
               <div aria-hidden="true" className="mt-2 grid grid-cols-4 gap-1.5">
-                {SETUP_STEPS.map((k, i) => <span key={k} className={`h-1.5 rounded-full transition-colors duration-200 ${i <= step ? 'bg-forest' : 'bg-muted'}`} />)}
+                {SETUP_STEPS.map((k, i) => <span key={k} className={`h-1.5 rounded-full transition-colors duration-200 ${i < step ? 'bg-forest' : i === step ? 'bg-mark' : 'bg-muted'}`} />)}
               </div>
               <h2 tabIndex={-1} className="mt-5 text-xl font-bold text-balance outline-none">{tr(SETUP_STEPS[step])}</h2>
               {step > 0 && <p className="mt-1 text-base text-ink2">{tr(step === 3 ? 'setup.optional' : 'setup.skipHint')}</p>}

@@ -171,7 +171,7 @@ function fmtTip(t: number, daily: boolean) {
 }
 
 // Colours come from the src/index.css tokens (Recharts needs literal values, so they are read at runtime).
-// One hue on the data (forest) for both series; the clay mark only on the latest reading, ringed in the card colour.
+// One hue on the data (forest) for both series; the kuhol-pink mark only on the latest reading, ringed in the card colour.
 const CHART_TOKENS = ['forest', 'forest-100', 'ink2', 'muted', 'card', 'deep', 'mark'] as const
 
 /** The touched point: its value, then when. Same card look as the rest of the app. */
@@ -259,7 +259,7 @@ function Chart({ data, dataKey, unit, latestLabel, daily, hours, band, bandLabel
           dot={(p: { cx?: number; cy?: number; index?: number; value?: unknown }) => {
             const i = p.index ?? -1
             if (p.cx === undefined || p.cy === undefined || p.value === null || p.value === undefined) return <g key={`d${i}`} />
-            // The clay mark is the latest reading; the legend above the plot gives its value.
+            // The pink mark is the latest reading; the legend above the plot gives its value.
             if (i === lastIdx) return <circle key={`d${i}`} cx={p.cx} cy={p.cy} r={6} fill={MARK} stroke={CARD} strokeWidth={2.5} />
             // A reading with a gap on both sides has no line: without a dot it would be invisible.
             return has(i - 1) || has(i + 1) ? <g key={`d${i}`} /> : <circle key={`d${i}`} cx={p.cx} cy={p.cy} r={2.5} fill={t.forest} />

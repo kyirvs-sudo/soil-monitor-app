@@ -101,9 +101,10 @@ export default function Layout() {
           {tabs.map((tab) => (
             <NavLink key={tab.to} to={tab.to} end={tab.to === '/'}
               className={({ isActive }) =>
-                `flex min-h-16 flex-col items-center justify-center gap-1 rounded-field text-[length:min(var(--text-xs),4.9vw)] leading-tight font-semibold transition-[background-color,color,scale] duration-[160ms] ease-out active:scale-[0.96] ${isActive ? 'bg-forest-100 text-deep' : 'text-ink2 hover:bg-forest-50 active:bg-forest-50'}`}>
+                `relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-field text-[length:min(var(--text-xs),4.9vw)] leading-tight font-semibold transition-[background-color,color,scale] duration-[160ms] ease-out active:scale-[0.96] ${isActive ? 'bg-forest-100 text-deep' : 'text-ink2 hover:bg-forest-50 active:bg-forest-50'}`}>
               {({ isActive }) => (
                 <>
+                  {isActive && <span aria-hidden="true" className="absolute top-0 h-[3px] w-7 rounded-b-full bg-mark" />}
                   <span className="relative">
                     <Icon name={tab.icon} size={26} className={isActive ? 'text-forest' : ''} />
                     {tab.to === '/crop' && adviceCount > 0 && (

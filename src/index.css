@@ -62,7 +62,8 @@
   --color-muted: #E8DDC8;         /* quiet buttons, tracks, disabled */
   --color-line: #D6C7AC;          /* borders: 1.4:1 on beige */
   --color-ink2: #4A5549;          /* secondary text (6.4:1 on beige) */
-  --color-mark: #9C4F2E;          /* clay: the current-value marker only (pH pointer, latest chart point). 5.8:1 on card */
+  --color-mark: #C8186A;          /* kuhol pink (golden apple snail eggs on rice stems): "now" and "you are here" only: ruler pointers, the pH decimal point, latest chart point,
+                                     active tab, current setup step. Never words, buttons or status: it is close to the red that means Act. 5.2:1 on card */
 
   /* Status: ok / watch / act, plus neutral for system states. Icon + text always. */
   --color-acid: #6B4A00;      --color-acid-bg: #F4E3B3;     /* watch: acidic, high, dry, wet */
@@ -97,7 +98,7 @@
   --color-beige: #121812;         --color-card: #1B221C;
   --color-muted: #2A322B;         --color-line: #3B473D;
   --color-ink2: #B4BCB0;
-  --color-mark: #E39A72;
+  --color-mark: #FF7DB4;          /* 6.8:1 on card */
   --color-acid: #E8C26A;          --color-acid-bg: #3A2F14;
   --color-ok: #8CBF97;            --color-ok-bg: #1F3325;
   --color-settle: #D2C7B3;        --color-settle-bg: #2C2922;

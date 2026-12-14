@@ -42,9 +42,17 @@ const PH_MIN = 3, PH_MAX = 9
 const phPct = (v: number) => Math.min(1, Math.max(0, (v - PH_MIN) / (PH_MAX - PH_MIN))) * 100
 const PH_TICKS = Array.from({ length: (PH_MAX - PH_MIN) * 2 + 1 }, (_, i) => PH_MIN + i / 2)
 
+/** The pink pointer of both rulers. Solid = a reading to rely on; hollow = the probe says this, but it may be wrong. */
+function Pointer({ d, hollow }: { d: string; hollow: boolean }) {
+  return hollow ? <>
+    <path d={d} strokeWidth="5" style={{ fill: 'var(--color-card)', stroke: 'var(--color-card)' }} />
+    <path d={d} strokeWidth="2" style={{ fill: 'var(--color-card)', stroke: 'var(--color-mark)' }} />
+  </> : <path d={d} strokeWidth="2" style={{ fill: 'var(--color-mark)', stroke: 'var(--color-card)', paintOrder: 'stroke' }} />
+}
+
 /** The reading: the number with its status beside it, over a straight pH ruler, 3 to 9. The preferred range (the device's
- *  limits) is the one solid block on the ruler, and a pointer stands at the current value: clay (the app's only accent), or
- *  grey when the number cannot be trusted yet. An old or missing reading gets no pointer and a grey block: no colour says
+ *  limits) is the one solid block on the ruler, and a pointer stands at the current value: kuhol pink (the app's only accent),
+ *  hollow when the number cannot be trusted yet. An old or missing reading gets no pointer and a grey block: no colour says
  *  "not current", while the number and labels stay dark enough to read in the sun. */
 function PhScale({ value, display, muted = null, stale = false, limits, intro, children }: {
   value: number | null; display: string; muted?: string | null; stale?: boolean; intro: boolean
@@ -60,7 +68,11 @@ function PhScale({ value, display, muted = null, stale = false, limits, intro, c
       <div className="flex items-center gap-3">
         {value === null ? <span aria-hidden="true" className="text-hero font-bold text-ink2">—</span>
           // A changed value settles in (keyed by the value, so an unchanged reading stays still). Never a count-up: it would show numbers that were never measured.
-          : <span key={display} className={`text-[length:min(var(--text-hero),22vw)] leading-[0.95] font-bold tracking-[-0.03em] tabular-nums transition-[opacity,translate,color] duration-[240ms] ease-out ${display !== firstDisplay.current ? 'starting:translate-y-1.5 starting:opacity-40' : ''} ${unverified ? 'text-ink2' : 'text-deep'}`}>{display}</span>}
+          : <span key={display} className={`text-[length:min(var(--text-hero),22vw)] leading-[0.95] font-bold tracking-[-0.03em] tabular-nums transition-[opacity,translate,color] duration-[240ms] ease-out ${display !== firstDisplay.current ? 'starting:translate-y-1.5 starting:opacity-40' : ''} ${unverified ? 'text-ink2' : 'text-deep'}`}>
+              {/* The decimal point takes the pointer's pink, but only when the number can be trusted. */}
+              <span className="sr-only">{display}</span>
+              <span aria-hidden="true">{display.split('.')[0]}{display.includes('.') && <><span className={unverified ? '' : 'text-mark'}>.</span>{display.split('.')[1]}</>}</span>
+            </span>}
         <div role="status" className="min-w-0 flex-1">{children}</div>
       </div>
       {/* Clipped sideways: the pointer's box slides past the card edge, which would make the page scroll. */}
@@ -78,8 +90,7 @@ function PhScale({ value, display, muted = null, stale = false, limits, intro, c
             <span className={`absolute inset-0 [translate:var(--at)_0] transition-[translate] duration-[400ms] ease-in-out ${intro ? 'starting:[translate:0_0]' : ''}`}
               style={{ '--at': `${phPct(value)}%` } as CSSProperties}>
               <svg viewBox="0 0 20 46" width="20" height="46" className="absolute -bottom-0.5 left-0 -translate-x-1/2 overflow-visible">
-                <path d="M1 1h18v9L11.5 20v26h-3V20L1 10z" strokeWidth="2" strokeLinejoin="miter"
-                  style={{ fill: unverified ? 'var(--color-ink2)' : 'var(--color-mark)', stroke: 'var(--color-card)', paintOrder: 'stroke', transition: 'fill 200ms ease' }} />
+                <Pointer d="M1 1h18v9L11.5 20v26h-3V20L1 10z" hollow={unverified} />
               </svg>
             </span>
           )}
@@ -104,7 +115,7 @@ function MoistureRow({ label, value, badge, badgeKey, stale = false, unsure = fa
   label: string; value: number | null; badge: ReactNode
   badgeKey: string           // changes when the badge's meaning changes, so it settles in
   stale?: boolean            // device offline: the value is the last one sent, so no scale under it
-  unsure?: boolean           // the sensor reports a problem: grey pointer, as on the pH ruler
+  unsure?: boolean           // the sensor reports a problem: hollow pointer, as on the pH ruler
   band?: [number, number]    // the device's dry / wet levels
   intro?: boolean            // first Home view: the pointer starts at 0
 }) {
@@ -129,8 +140,7 @@ function MoistureRow({ label, value, badge, badgeKey, stale = false, unsure = fa
             <span className={`absolute inset-0 [translate:var(--at)_0] transition-[translate] duration-300 ease-in-out ${intro ? 'starting:[translate:0_0]' : ''}`}
               style={{ '--at': `${at}%` } as CSSProperties}>
               <svg viewBox="0 0 14 26" width="14" height="26" aria-hidden="true" className="absolute -bottom-0.5 left-0 -translate-x-1/2 overflow-visible">
-                <path d="M1 1h12v5L8.25 12v14h-2.5V12L1 6z" strokeWidth="2"
-                  style={{ fill: unsure ? 'var(--color-ink2)' : 'var(--color-mark)', stroke: 'var(--color-card)', paintOrder: 'stroke', transition: 'fill 200ms ease' }} />
+                <Pointer d="M1 1h12v5L8.25 12v14h-2.5V12L1 6z" hollow={unsure} />
               </svg>
             </span>
           </div>
