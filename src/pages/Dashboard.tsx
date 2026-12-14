@@ -324,7 +324,7 @@ function FixPopup({ status, text, to, checking, onRefresh, onClose }: { status: 
   return (
     <>
     <div aria-hidden="true" className="h-16" />{/* room so the last reading can scroll clear of the pop-up */}
-    <div className="pointer-events-none fixed inset-x-0 z-10" style={{ bottom: 'calc(5.25rem + max(0.5rem, env(safe-area-inset-bottom)))' }}>
+    <div className="pointer-events-none fixed inset-x-0 z-10" style={{ bottom: 'calc(6rem + max(0.5rem, env(safe-area-inset-bottom)))' }}>
     <div role="status" className={`pop-shadow pointer-events-auto mx-4 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-1 rounded-card bg-card py-2.5 pr-2.5 pl-4 text-deep sm:mx-auto sm:max-w-[34rem]`}>
       <IconTile tone={offline ? 'watch' : 'act'} icon={offline ? 'wifi-off' : 'alert-triangle'} />
       <span className="min-w-0 flex-[1_1_7rem] text-base font-bold">{checking ? tr('home.checking') : text}</span>

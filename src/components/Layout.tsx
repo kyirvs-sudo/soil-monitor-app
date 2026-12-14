@@ -97,18 +97,20 @@ export default function Layout() {
       <main className={`relative flex-1 space-y-4 px-4 pt-1 ${inWizard ? 'pb-6' : 'pb-32'}`}><Outlet /></main>
       {/* Four tabs (Calibrate lives in the technician tools), so labels meet the 15px floor.
           Flush bottom bar: one tone step and a line above, no float. Active tab = pale forest tint + deep ink. */}
-      {!inWizard && <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card"
+      {!inWizard && <nav aria-label="Main" className="glass-bar fixed inset-x-0 bottom-0 z-20"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
-        <div className="mx-auto max-w-xl px-2 pt-2">
+        <div className="mx-auto max-w-xl px-2 pt-5">
         <div className="relative grid grid-cols-4 gap-0.5">
-          {/* The pale green tab slides to the one tapped, and its icon lifts with a small spring. */}
+          {/* A short forest bar under the active tab slides to the one tapped, and its icon lifts with a small spring. */}
           {tabAt >= 0 && <span aria-hidden="true"
-            className="absolute inset-y-0 left-0 w-[calc((100%-0.375rem)/4)] rounded-field bg-forest-100 [translate:var(--at)_0] transition-[translate] duration-[280ms] ease-(--ease-drawer)"
-            style={{ '--at': `calc(${tabAt} * (100% + 0.125rem))` } as CSSProperties} />}
+            className="absolute inset-y-0 left-0 w-[calc((100%-0.375rem)/4)] [translate:var(--at)_0] transition-[translate] duration-[280ms] ease-(--ease-drawer)"
+            style={{ '--at': `calc(${tabAt} * (100% + 0.125rem))` } as CSSProperties}>
+            <span className="absolute bottom-0.5 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-forest" />
+          </span>}
           {tabs.map((tab) => (
             <NavLink key={tab.to} to={tab.to} end={tab.to === '/'}
               className={({ isActive }) =>
-                `relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-field text-[length:min(var(--text-xs),4.9vw)] leading-tight font-semibold transition-[background-color,color,scale] duration-[160ms] ease-out active:scale-[0.96] ${isActive ? 'text-deep' : 'text-ink2 hover:bg-forest-50 active:bg-forest-50'}`}>
+                `relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-field text-[length:min(var(--text-xs),4.9vw)] leading-tight font-semibold transition-[background-color,color,scale] duration-[160ms] ease-out active:scale-[0.96] ${isActive ? 'text-deep' : 'text-ink2 hover:text-deep'}`}>
               {({ isActive }) => (
                 <>
                   <span className={`relative transition-[translate,scale] duration-300 ease-(--ease-spring) ${isActive ? '-translate-y-0.5 scale-[1.14]' : ''}`}>
