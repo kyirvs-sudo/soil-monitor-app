@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { setTechMode, touchTechMode, useTechMode } from '../lib/tech'
+import type { CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useDevice } from '../lib/device'
 import { useCropStatus, useLatestReading } from '../lib/hooks'
@@ -48,6 +49,7 @@ export default function Layout() {
   const adviceCount = todo.length
   const adviceUrgent = todo[0]?.severity === 'WARNING'
   // The setup flows have their own Back / Continue bar at the bottom; the tab bar would sit right under the thumb.
+  const tabAt = tabs.findIndex((x) => x.to === '/' ? pathname === '/' : pathname.startsWith(x.to))
   const inWizard = tech && (pathname === '/settings/calibrate' || pathname === '/settings/moisture')
   return (
     <>
@@ -97,16 +99,20 @@ export default function Layout() {
           Flush bottom bar: one tone step and a line above, no float. Active tab = pale forest tint + deep ink. */}
       {!inWizard && <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
-        <div className="mx-auto grid max-w-xl grid-cols-4 gap-0.5 px-2 pt-2">
+        <div className="mx-auto max-w-xl px-2 pt-2">
+        <div className="relative grid grid-cols-4 gap-0.5">
+          {/* The pale green tab slides to the one tapped, and its icon lifts with a small spring. */}
+          {tabAt >= 0 && <span aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-[calc((100%-0.375rem)/4)] rounded-field bg-forest-100 [translate:var(--at)_0] transition-[translate] duration-[280ms] ease-(--ease-drawer)"
+            style={{ '--at': `calc(${tabAt} * (100% + 0.125rem))` } as CSSProperties} />}
           {tabs.map((tab) => (
             <NavLink key={tab.to} to={tab.to} end={tab.to === '/'}
               className={({ isActive }) =>
-                `relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-field text-[length:min(var(--text-xs),4.9vw)] leading-tight font-semibold transition-[background-color,color,scale] duration-[160ms] ease-out active:scale-[0.96] ${isActive ? 'bg-forest-100 text-deep' : 'text-ink2 hover:bg-forest-50 active:bg-forest-50'}`}>
+                `relative flex min-h-16 flex-col items-center justify-center gap-1 rounded-field text-[length:min(var(--text-xs),4.9vw)] leading-tight font-semibold transition-[background-color,color,scale] duration-[160ms] ease-out active:scale-[0.96] ${isActive ? 'text-deep' : 'text-ink2 hover:bg-forest-50 active:bg-forest-50'}`}>
               {({ isActive }) => (
                 <>
-                  {isActive && <span aria-hidden="true" className="absolute top-0 h-[3px] w-7 rounded-b-full bg-mark" />}
-                  <span className="relative">
-                    <Icon name={tab.icon} size={26} className={isActive ? 'text-forest' : ''} />
+                  <span className={`relative transition-[translate,scale] duration-300 ease-(--ease-spring) ${isActive ? '-translate-y-0.5 scale-[1.14]' : ''}`}>
+                    <Icon name={tab.icon} size={26} className={`transition-colors duration-200 ${isActive ? 'text-forest' : ''}`} />
                     {tab.to === '/crop' && adviceCount > 0 && (
                       <span aria-hidden="true" className={`absolute -top-2 -right-3 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs leading-none font-bold text-card ring-2 ring-card transition-[opacity,scale] duration-200 ease-out starting:scale-50 starting:opacity-0 ${adviceUrgent ? 'bg-alert' : 'bg-acid'}`}>{adviceCount}</span>
                     )}
@@ -116,6 +122,7 @@ export default function Layout() {
               )}
             </NavLink>
           ))}
+        </div>
         </div>
       </nav>}
     </div>
