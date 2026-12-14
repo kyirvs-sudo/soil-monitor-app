@@ -1,0 +1,571 @@
+{
+ "url": "http://localhost:4317/#/",
+ "at": "2026-12-10T03:24:42.379Z",
+ "allow": [
+  "gradient"
+ ],
+ "viewports": [
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 2,
+   "filled": [
+    0.83,
+    0.86
+   ],
+   "motion": {
+    "elements": 0,
+    "css": 0,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 1239,
+     "screens": 1.5,
+     "words": 63,
+     "img": 1,
+     "video": 0,
+     "canvas": 0,
+     "svg": 14,
+     "sections": 3,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Soil now",
+     "words": 2,
+     "chars": 8,
+     "lines": 1,
+     "size": 30,
+     "vw": 7.7,
+     "font": "Atkinson Next",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.15,
+     "top": 81,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Soil now",
+     "words": 2,
+     "lines": 1,
+     "size": 30,
+     "font": "Atkinson Next"
+    },
+    "headings": [
+     {
+      "text": "Soil now",
+      "words": 2,
+      "chars": 8,
+      "lines": 1,
+      "size": 30,
+      "vw": 7.7,
+      "font": "Atkinson Next",
+      "weight": 700,
+      "tracking": -0.02,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "left",
+      "widthRatio": 0.42,
+      "top": 81,
+      "tag": "h1",
+      "kind": "heading"
+     },
+     {
+      "text": "3 9 5.8",
+      "words": 3,
+      "chars": 7,
+      "lines": 1,
+      "size": 80,
+      "vw": 20.5,
+      "font": "Atkinson Next",
+      "weight": 700,
+      "tracking": -0.03,
+      "leading": 0.95,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.81,
+      "top": 219,
+      "tag": "div",
+      "kind": "heading"
+     },
+     {
+      "text": "Good for rice",
+      "words": 3,
+      "chars": 13,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Atkinson Next",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.25,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.81,
+      "top": 443,
+      "tag": "p",
+      "kind": "statement"
+     },
+     {
+      "text": "69%",
+      "words": 1,
+      "chars": 3,
+      "lines": 1,
+      "size": 40,
+      "vw": 10.3,
+      "font": "Atkinson Next",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "right",
+      "widthRatio": 0.18,
+      "top": 635,
+      "tag": "span",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 4,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 1,
+     "centered": 1,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Atkinson Next",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      14,
+      16,
+      18,
+      20,
+      24,
+      30,
+      40,
+      80
+     ],
+     "sizeCount": 8,
+     "notLoaded": [],
+     "body": null,
+     "measureChars": null,
+     "max": {
+      "size": 80,
+      "vw": 20.5,
+      "font": "Atkinson Next",
+      "text": "5.8"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.11,
+     "smallText": 0
+    },
+    "eyebrows": [
+     {
+      "text": "Preferred",
+      "above": "3 9 5.8",
+      "upper": false,
+      "tracked": false,
+      "mono": false,
+      "pill": true,
+      "size": 18,
+      "top": 181
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f3ebdd",
+     "bodyBgHsl": {
+      "h": 38,
+      "s": 0.48,
+      "l": 0.91
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#fbf7f0",
+       "top": 160,
+       "hsl": {
+        "h": 38,
+        "s": 0.58,
+        "l": 0.96
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#4a5549",
+       "share": 0.43
+      },
+      {
+       "color": "#1f3d27",
+       "share": 0.38
+      },
+      {
+       "color": "#2f5d3a",
+       "share": 0.07
+      },
+      {
+       "color": "#dce8d6",
+       "share": 0.07
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.04
+      }
+     ],
+     "button": {
+      "bg": "#dce8d6",
+      "hsl": {
+       "h": 100,
+       "s": 0.28,
+       "l": 0.87
+      },
+      "fg": "#1f3d27"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 1,
+     "inHero": 1,
+     "radius": 16,
+     "height": 64,
+     "withShadow": 0,
+     "withGradient": 0,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Home"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 0,
+     "shadowOverlay": 0,
+     "shadowSamples": [],
+     "gradients": 1,
+     "scrims": 0,
+     "gradientSamples": [
+      "div.top-glow.pointer-events-none → linear-gradient(rgb(31, 61, 39) 0%, rgb(47, 93, 58) 40%, rgb(62, 106, 71) 62%, rgb(243, 235, 221) 100%)"
+     ],
+     "gradientText": 0,
+     "hairlines": 10,
+     "hairlineSamples": [
+      "div.flex.min-h-12 316px",
+      "div.flex.min-h-14 316px",
+      "div.flex.min-h-14 316px",
+      "div.flex.min-h-14 316px",
+      "div.flex.min-h-14 316px"
+     ],
+     "outlinedBoxes": 3,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 3,
+     "boxRadius": 20,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "svg",
+      "ratio": 0.17
+     }
+    ],
+    "nav": {
+     "links": 0,
+     "fixed": false,
+     "height": 77,
+     "floatingPill": false,
+     "blur": false
+    },
+    "fontsLoaded": [
+     "atkinson next"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 1239,
+    "margins": {
+     "left": 37,
+     "right": 37
+    },
+    "sections": [
+     {
+      "sel": "div.top-glow.pointer-events-none",
+      "tag": "div",
+      "top": 0,
+      "height": 520,
+      "words": 0,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": null,
+      "right": null,
+      "textLeft": null,
+      "textRight": null,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "main.relative.flex-1",
+      "tag": "main",
+      "top": 77,
+      "height": 1163,
+      "words": 56,
+      "media": 1,
+      "middle": 0,
+      "heading": {
+       "text": "5.8",
+       "size": 80,
+       "tag": "span"
+      },
+      "left": 16,
+      "right": 28,
+      "textLeft": 16,
+      "textRight": 28,
+      "fullBleed": false,
+      "footer": true,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Soil now",
+      "size": 30,
+      "top": 81,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [
+     {
+      "text": "Settings",
+      "side": "right",
+      "px": 15
+     }
+    ],
+    "edges": [
+     {
+      "x": 37,
+      "n": 2
+     },
+     {
+      "x": 16,
+      "n": 1
+     }
+    ],
+    "leftBlocks": 3,
+    "bodySize": 18,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#f3ebdd",
+    "sidebar": null,
+    "topbar": {
+     "h": 77
+    },
+    "canvas": {
+     "left": 16,
+     "right": 28
+    },
+    "hero": {
+     "text": "Soil now",
+     "words": 2,
+     "chars": 8,
+     "lines": 1,
+     "size": 30,
+     "vw": 7.7,
+     "font": "Atkinson Next",
+     "weight": 700,
+     "tracking": -0.02,
+     "leading": 1.15,
+     "top": 81,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 1,
+    "layout": {
+     "panels": 3,
+     "firstScreen": 2,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 3,
+     "radii": [
+      [
+       20,
+       3
+      ]
+     ],
+     "heavyBorders": 3,
+     "borderSamples": [
+      "#d6c7ac on #fbf7f0 (1.56:1)",
+      "#d6c7ac on #fbf7f0 (1.56:1)",
+      "#d6c7ac on #fbf7f0 (1.56:1)"
+     ],
+     "heavyShadows": 0,
+     "softShadows": 0,
+     "shadowSamples": [],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 1,
+     "tabularShare": 1,
+     "kpiMax": 80
+    },
+    "rows": null,
+    "chartHues": 3,
+    "placeholders": [],
+    "type": {
+     "under13": 0,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      14,
+      16,
+      18,
+      20,
+      24,
+      30,
+      40,
+      80
+     ]
+    },
+    "title": {
+     "text": "Soil now",
+     "size": 30,
+     "top": 81
+    },
+    "colourShare": 0.007
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "palette-cream",
+   "width": 390,
+   "message": "Yellow-cream background (page background #f3ebdd, section #fbf7f0).",
+   "fix": "Use the drawn palette. If you want warmth, take a low-chroma stone or bone, not a yellow cream."
+  },
+  {
+   "level": "WARN",
+   "id": "edge-text",
+   "width": 390,
+   "message": "1 text block(s) sit 12–15px from the phone's edge: \"Settings\" (15px)",
+   "fix": "The page margin is 16–20px on a phone; the header and the corner labels sit on it too."
+  },
+  {
+   "level": "WARN",
+   "id": "heavy-borders",
+   "width": 390,
+   "message": "3 panel borders are dark against their ground: #d6c7ac on #fbf7f0 (1.56:1) | #d6c7ac on #fbf7f0 (1.56:1) | #d6c7ac on #fbf7f0 (1.56:1)",
+   "fix": "A panel border is a whisper: about 1.1–1.3:1 against its ground on a light screen (#e5e7eb–#ededed on white), and about 1.2–1.5:1 on a dark one (#1a1a1a on #000, #2e2e2e on #111). Darker lines turn the screen into a grid of boxes; keep the stronger line for controls."
+  },
+  {
+   "level": "WARN",
+   "id": "app-title-size",
+   "width": 390,
+   "message": "The h1 is 30px (\"Soil now\").",
+   "fix": "An app screen is not a landing page: the title is 18-32px (20-24px on a phone)."
+  },
+  {
+   "level": "WARN",
+   "id": "kpi-size",
+   "width": 390,
+   "message": "A figure is set at 80px.",
+   "fix": "Figures run 16-40px on app screens; none of the studied screens reaches 48px. Size and isolation make a number loud, not display type."
+  }
+ ],
+ "images": [
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "/home/mcraven/NDKC_JAKE_THESIS/code/webapp/.taste-skill/after/home/mobile-fold.jpg",
+   "pages": [
+    "/home/mcraven/NDKC_JAKE_THESIS/code/webapp/.taste-skill/after/home/mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

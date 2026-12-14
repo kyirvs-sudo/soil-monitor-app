@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Atkinson Hyperlegible Next (Braille Institute), self-hosted variable font 200-800.
+   Chosen for legibility: distinct 1/l/I and 0/O, open counters, readable in sun glare and
+   for low-vision users. Has tabular figures for live numbers. Cached by the service worker. */
+@font-face {
+  font-family: "Atkinson Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Metric-matched fallback so the swap does not reflow the page. */
+@font-face {
+  font-family: "Atkinson Fallback";
+  src: local("Arial"), local("Helvetica"), local("Roboto");
+  size-adjust: 104%;
+  ascent-override: 94%;
+  descent-override: 30%;
+}
+
+/* Tokens mirror the Figma "Soil Monitor App" variables. */
+@theme {
+  --font-sans: "Atkinson Next", "Atkinson Fallback", ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (roles). Outdoor phone use: body never below 17px, small never below 15px.
+     xs 13 = tab labels + tiny pills only. */
+  --text-xs: 0.8125rem;   --text-xs--line-height: 1.3;
+  --text-sm: 0.9375rem;   --text-sm--line-height: 1.45;    /* hints, metadata */
+  --text-base: 1.0625rem; --text-base--line-height: 1.5;   /* body, rows, buttons */
+  --text-lg: 1.25rem;     --text-lg--line-height: 1.3;     /* card titles */
+  --text-xl: 1.375rem;    --text-xl--line-height: 1.25;    /* step / section headings */
+  --text-2xl: 1.75rem;    --text-2xl--line-height: 1.15;   /* page titles */
+  --text-live: 4.5rem;    --text-live--line-height: 1;     /* live sensor numbers */
+  --text-hero: 5rem;      --text-hero--line-height: 0.95;  /* pH gauge number */
+
+  --color-forest: #2F5D3A;        /* primary: header, buttons, active tab */
+  --color-deep: #1F3D27;          /* text on beige, dark surfaces */
+  --color-forest-50: #EEF4EA;
+  --color-forest-100: #DCE8D6;
+  --color-beige: #F3EBDD;         /* app background */
+  --color-card: #FBF7F0;          /* cards */
+  --color-muted: #E8DDC8;         /* quiet buttons, tracks */
+  --color-line: #D6C7AC;          /* borders */
+  --color-ink2: #4A5549;          /* secondary text (6.4:1 on beige) */
+  --color-lavender: #B9A6F5;      /* accent: small details only (5.6:1 on deep, 3.6:1 on forest; 1.8:1 on beige, so never alone on light) */
+  --color-on-accent: #14281A;     /* text on lavender (7.3:1) */
+
+  /* Status: icon + text always; kept distinct from the lavender accent. */
+  --color-acid: #6B4A00;      --color-acid-bg: #F4E3B3;     /* acidic / dry */
+  --color-assess: #23456E;    --color-assess-bg: #DCE5F0;   /* needs assessment / wet */
+  --color-ok: #2F5D3A;        --color-ok-bg: #DCE8D6;       /* preferred / normal / online */
+  --color-settle: #544A3D;    --color-settle-bg: #E6DDCC;   /* settling / waiting / guess */
+  --color-alert: #8E2424;     --color-alert-bg: #F6D9D6;    /* calibration expired / sensor error */
+  --color-charcoal: #2B2B28;                                /* offline */
+}
+
+@layer base {
+  html {
+    background: var(--color-beige);
+    color: var(--color-deep);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-line) transparent;
+  }
+  body { min-height: 100dvh; font-size: var(--text-base); line-height: 1.5; }
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+  p, li { text-wrap: pretty; }
+  .tabular-nums, input[type=number] { font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--color-forest-100); color: var(--color-deep); }
+  input, textarea, select { caret-color: var(--color-forest); }
+  /* Lavender ring + inner deep-green ring: the deep ring keeps 3:1+ on beige/cream, lavender shows on dark. */
+  :focus-visible { outline: 3px solid var(--color-lavender); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-deep); border-radius: 6px; }
+  a { text-underline-offset: 3px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    /* Keep colour/opacity feedback, drop movement (scale, slide, width). */
+    *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition-property: color, background-color, border-color, opacity !important; transition-duration: 120ms !important; }
+    .active\:scale-\[0\.98\]:active { transform: none !important; }
+  }
+}
+
+/* Top of every screen: deep forest fading into beige, with a faint dot grain that fades out with it. */
+@utility top-glow {
+  background: linear-gradient(180deg, #1F3D27 0%, #2F5D3A 38%, #3E6A47 52%, #F3EBDD 100%);
+  &::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(243, 235, 221, 0.13) 1px, transparent 1.3px);
+    background-size: 14px 14px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 85%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 40%, transparent 85%);
+  }
+}
+
+/* Floating cream card: one elevation (soft shadow), no border. */
+@utility card {
+  @apply rounded-3xl bg-card p-5;
+  box-shadow: 0 10px 28px -12px rgba(31, 61, 39, 0.28), 0 2px 6px -2px rgba(31, 61, 39, 0.10);
+}
+@utility btn {
+  @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-6 text-base font-semibold
+    transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]
+    disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100;
+}
+@utility btn-primary { @apply btn bg-forest text-white hover:bg-deep active:bg-deep; }
+/* Secondary: translucent green */
+@utility btn-secondary { @apply btn bg-forest/12 text-deep hover:bg-forest/18 active:bg-forest/24; }
+@utility btn-ghost { @apply btn bg-muted text-deep active:bg-line; }
+@utility chip {
+  @apply inline-flex min-h-12 items-center justify-center rounded-full px-4 text-base font-semibold transition-colors duration-150;
+}
+@utility chip-on { @apply chip bg-forest text-white; }
+@utility chip-off { @apply chip bg-forest/10 text-deep; }
+@utility input {
+  @apply min-h-[52px] w-full rounded-2xl border-[1.5px] border-line bg-card px-4 py-3 text-[1.125rem] text-deep
+    placeholder:text-ink2 focus:border-forest focus:outline-none;
+}
+@utility label { @apply mb-1.5 block text-sm font-semibold text-ink2; }
