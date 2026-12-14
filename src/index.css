@@ -148,19 +148,21 @@
   }
 }
 
-/* Top of every screen: a rice-field photo (public/ricefield.jpg) under a deep forest wash that fades into beige.
-   AA guard: the wash is 90-93% opaque down to 40% of the 520px band, so even over the brightest photo pixels all text
-   stays at 4.5:1+ (measured, lowest 4.67:1 on the setup step numbers) where it sits (header, title, "Updated" line, under about 215px).
-   Below that the wash thins into solid beige, so the photo is gone before the cards' lower half. */
+/* Top of every screen: deep forest fading into beige, with a rice-field photo (public/ricefield-header-v2.jpg) blended into
+   the top. The photo sits at 45% on the solid forest and is cropped to the farmer (right of centre), so it shows in
+   the strip above the first card instead of hiding behind it; it fades out by about 360px.
+   AA guard: the photo is evenly darkened (brightest pixel about #959595), so over band-top at 45% white text stays at 6:1+
+   and light-green text at 5:1+ where it sits. A brighter photo needs a lower opacity.
+   Give a changed photo a new file name: browsers keep the old one under the same name. */
 @utility top-glow {
-  background:
-    linear-gradient(180deg,
-      color-mix(in srgb, var(--color-band-top) 90%, transparent) 0%,
-      color-mix(in srgb, var(--color-band-mid) 93%, transparent) 40%,
-      color-mix(in srgb, var(--color-glow) 75%, transparent) 62%,
-      var(--color-beige) 100%),
-    url("/ricefield.jpg") center 35% / cover no-repeat,
-    var(--color-band-top); /* taste-skill-ignore: brand photo + gradient, owner's choice */
+  background: linear-gradient(180deg, var(--color-band-top) 0%, var(--color-band-mid) 40%, var(--color-glow) 62%, var(--color-beige) 100%); /* taste-skill-ignore: brand gradient, owner's choice */
+  &::after {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 360px;
+    background: url("/ricefield-header-v2.jpg") 70% 22% / cover no-repeat;
+    opacity: 0.45;
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); /* taste-skill-ignore */
+    mask-image: linear-gradient(180deg, #000 55%, transparent); /* taste-skill-ignore */
+  }
 }
 
 /* Marks a block that sits on the header band (title, stepper, range buttons). The band itself is top-glow,
@@ -201,6 +203,25 @@
     placeholder:text-ink2 focus:border-forest;
 }
 @utility label { @apply mb-2 block text-base font-semibold text-deep; }
+/* Frosted glass for the tab bar (chrome only; cards stay solid so readings hold up in direct sun). Seamless: no line, no
+   shadow; the glass fades in over its top 1.25rem (keep that much padding above the tabs), so the page melts into it.
+   80% card keeps the grey tab labels at 4.5:1+ even over the darkest content. Solid where blur is not supported
+   or the phone asks for less transparency. */
+@utility glass-bar {
+  background: var(--color-card);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.25rem); /* taste-skill-ignore */
+  mask-image: linear-gradient(180deg, transparent 0, #000 1.25rem); /* taste-skill-ignore */
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: color-mix(in srgb, var(--color-card) 80%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 /* Sticky bars and the pop-up over content: the only shadows in the app. */
 @utility pop-shadow {
   box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--color-shadow) 45%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-line) 45%, transparent);
