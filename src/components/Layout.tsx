@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useState } from 'react'
 import { setTechMode, touchTechMode, useTechMode } from '../lib/tech'
 import type { CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
@@ -94,7 +94,7 @@ export default function Layout() {
           <StateBanner kind="nodata" title="No device on this account" action={{ label: 'Check account', to: '/settings' }} />
         </div>
       )}
-      <main className={`relative flex-1 space-y-4 px-4 pt-1 ${inWizard ? 'pb-6' : 'pb-32'}`}><Outlet /></main>
+      <main className={`relative flex-1 space-y-4 px-4 pt-1 ${inWizard ? 'pb-6' : 'pb-32'}`}>{/* key: a paddy switch remounts the screen, so drafts and wizards never carry over to another paddy */}<Fragment key={deviceId}><Outlet /></Fragment></main>
       {/* Four tabs (Calibrate lives in the technician tools), so labels meet the 15px floor.
           Flush bottom bar: one tone step and a line above, no float. Active tab = pale forest tint + deep ink. */}
       {!inWizard && <nav aria-label="Main" className="glass-bar fixed inset-x-0 bottom-0 z-20"

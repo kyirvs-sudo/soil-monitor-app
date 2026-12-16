@@ -179,6 +179,7 @@ export const en = {
   'ph.stale.hint': 'The soil may have changed. Do not act on this yet.',
   'ph.unv.badge': 'Act',
   'ph.unv.label': 'Not calibrated',
+  'ph.unv.labelExpired': 'Calibration expired',
   'ph.unv.hint': 'The calibration has expired or is missing, so this number may be wrong. Do not act on it yet.',
   // The suggestion shown with a pH number from an uncalibrated probe (components/CalibrateTip.tsx).
   'cal.tip': 'Calibrate probe',
@@ -240,6 +241,7 @@ export const en = {
   'stage.likely': 'Likely now',
   'stage.notSure': 'Not sure? Leave it empty. Nitrogen advice needs the stage.',
   'crop.saved': 'Saved',
+  'crop.noDevice': 'The paddy details have not loaded yet. Check the connection and try again.',
   'crop.title': 'Crop',
   'crop.season': 'Season',
   'crop.wet': 'Wet',

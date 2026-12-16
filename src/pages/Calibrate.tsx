@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useDevice } from '../lib/device'
 import { useCalibration, useLatestReading, useNow } from '../lib/hooks'
-import { calSlopeOffset, fetchCurrentSettings, fetchLatestAppEdit, queueSettings, validateSettings } from '../lib/settings'
+import { calSlopeOffset, fetchCurrentSettings, fetchLatestAppEdit, queueSettingsPatch, validateSettings } from '../lib/settings'
 import { fmtDate, fmtInterval, manilaToday, num } from '../lib/format'
 import type { DeviceSettingsRow, LatestReading } from '../lib/types'
 import { ActionBar, Alert, Chip, Details, ErrorBanner, ErrorText, Guess, LiveValue, NextReadingBadge, Row, StateBanner, StatusBadge, StepIndicator, useStepTop } from '../components/ui'
@@ -138,8 +138,10 @@ export default function Calibrate() {
       next.ph.cal_date = calDate
       const problems = validateSettings(next)
       if (problems.length) throw new Error(problems.join('; '))
-      // 1) settings for the device (what actually changes the readings)
-      const version = await queueSettings(deviceId, next)
+      // 1) settings for the device (what actually changes the readings). Only the cal keys:
+      //    a full JSON would undo any Settings or Moisture edit the device has not applied yet.
+      const { cal_buf_low, cal_buf_high, cal_read_low, cal_read_high, cal_date } = next.ph
+      const version = await queueSettingsPatch(deviceId, { ph: { cal_buf_low, cal_buf_high, cal_read_low, cal_read_high, cal_date } })
       // 2) calibration record (slope/offset/expiry are computed by the database)
       const { error } = await supabase.from('calibration_log').insert({
         device_id: deviceId, cal_date: calDate, buf_low: BUF_LOW, buf_high: bufHigh,

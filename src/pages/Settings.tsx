@@ -3,7 +3,7 @@ import { useDevice } from '../lib/device'
 import { supabase } from '../lib/supabase'
 import { useCalibration, useLatestReading, useNow } from '../lib/hooks'
 import { diffSettings, fetchCurrentSettings, fetchLatestAppEdit, patchIsEmpty, queueSettingsPatch, validateSettings } from '../lib/settings'
-import { techPinSet, useTechMode } from '../lib/tech'
+import { setTechMode, techPinSet, useTechMode } from '../lib/tech'
 import { TechUnlock } from '../components/TechUnlock'
 import { LanguageSelect } from '../components/LanguageSelect'
 import { useT } from '../lib/i18n'
@@ -117,6 +117,12 @@ export default function SettingsPage() {
   const [loadErr, setLoadErr] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)   // false only until the first answer: no settings before then is not news
   const [askSignOut, setAskSignOut] = useState(false)
+  // The next person on this phone starts locked, with no technician drafts or half-done wizards.
+  async function signOut() {
+    setTechMode(false)
+    try { sessionStorage.clear() } catch { /* blocked storage: nothing to clear */ }
+    await supabase.auth.signOut()
+  }
   const [msg, setMsg] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const [confirmRisk, setConfirmRisk] = useState(false)
@@ -185,7 +191,7 @@ export default function SettingsPage() {
       </section>
       <Sheet open={askSignOut} onClose={() => setAskSignOut(false)} title={t('settings.signOutAsk')}>
         <div className="space-y-3">
-          <button type="button" className="btn w-full bg-alert-bg text-alert" onClick={() => supabase.auth.signOut()}>{t('settings.signOut')}</button>
+          <button type="button" className="btn w-full bg-alert-bg text-alert" onClick={signOut}>{t('settings.signOut')}</button>
           <button type="button" data-first className="btn-ghost w-full" onClick={() => setAskSignOut(false)}>{t('common.cancel')}</button>
         </div>
       </Sheet>

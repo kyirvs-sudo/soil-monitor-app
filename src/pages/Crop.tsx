@@ -193,9 +193,16 @@ export default function Crop() {
   const tech = useTechMode()
   const t = useT()
 
+  // A reload after the connection comes back returns the same record as a new object: while a form is open,
+  // that must not replace what the farmer is typing. Only a new record (or a closed form) resets it.
+  const editingRef = useRef(editing)
+  editingRef.current = editing
+  const formFor = useRef<number | null>(null)
   // Wait for the crop record to load: it starts as null, and that is not the same as "no crop yet".
   useEffect(() => {
     if (cropLoading) return
+    if (crop && formFor.current === crop.id && (editingRef.current === 'week' || editingRef.current === 'details')) return
+    formFor.current = crop?.id ?? null
     if (crop) { setupFor.current = null; clearSession(draftKey(deviceId)); setEditing((e) => e === 'all' ? false : e); setF({   // 'all' is only for a paddy with no crop yet
       season: crop.season, sowing_date: crop.sowing_date, growth_stage: crop.growth_stage ?? '',
       lcc_reading: crop.lcc_reading === null ? '' : String(Number(crop.lcc_reading)),
@@ -251,10 +258,13 @@ export default function Crop() {
     if (setup) {
       if (step < SETUP_STEPS.length - 1) { goStep(step + 1); return }
     }
+    // The planting method comes from the device record. Without it the database would store DWSR,
+    // which turns on urea advice that is wrong for a transplanted paddy.
+    if (!device) { setErr(t('crop.noDevice')); return }
     setSaving(true); setErr(null); setJustSaved(false)
     // Each save is a new observation (keeps history for the thesis).
     const { error } = await supabase.from('crop_inputs').insert({
-      device_id: deviceId, season: f.season, crop_establishment: device?.crop_establishment ?? 'DWSR',
+      device_id: deviceId, season: f.season, crop_establishment: device.crop_establishment,
       sowing_date: f.sowing_date, growth_stage: f.growth_stage || null,
       lcc_reading: f.lcc_reading === '' ? null : Number(f.lcc_reading),
       water_condition: f.water_condition || null,

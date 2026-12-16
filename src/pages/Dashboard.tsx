@@ -234,7 +234,7 @@ export default function Dashboard() {
     : r.ph_status === 'OUT_OF_RANGE' ? { ...phPlain().INVALID, hint: tr('ph.range.hint'), muted: 'not valid', fix: tr('act.probeIn'), noPh: true }
     : (r.ph_status && r.ph_status !== 'OK') || (phCls === 'INVALID' && !r.ph_probe_in_air) ? { ...phPlain().INVALID, muted: 'not valid', fix: tr('fix.probe'), noPh: true }
     : r.ph_probe_in_air ? { status: 'acidic', badge: 'Watch', label: tr('ph.air.label'), hint: tr('ph.air.hint'), muted: 'probe may be out of the soil', fix: tr('act.probeIn') }
-    : r.cal_expired ? { status: 'calExpired', badge: tr('ph.unv.badge'), label: tr('ph.unv.label'), hint: tr('ph.unv.hint'), muted: 'probe needs calibration, may be wrong', fix: tr('fix.calibrate'), to: '/settings/calibrate' }
+    : r.cal_expired ? { status: 'calExpired', badge: tr('ph.unv.badge'), label: tr(r.ph_cal_status === 'EXPIRED' ? 'ph.unv.labelExpired' : 'ph.unv.label'), hint: tr('ph.unv.hint'), muted: 'probe needs calibration, may be wrong', fix: tr('fix.calibrate'), to: '/settings/calibrate' }
     : r.ph_stable === false ? { status: 'settling', badge: tr('ph.settling.badge'), label: tr('ph.settling.label'), hint: tr('ph.settling.hint'), muted: 'still settling' }
     : { ...phPlain(...phLimits)[phCls], muted: null }
 
